@@ -1,26 +1,76 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SkripLaris Studio — Tahap 1</title>
+  <meta name="description" content="Ruang kerja lokal untuk menyusun hook dan skrip produk 15 detik dengan gaya bahasa pilihan.">
+  <title>SkripLaris Studio — Ruang Kerja Skrip 15 Detik</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('skriplaris_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (err) {}
+  </script>
 </head>
 <body>
-  <div class="app">
-    <header class="app-header">
-      <div>
-        <h1>SkripLaris Studio</h1>
-        <p>Buat hook dan skrip 15 detik yang terasa natural, bukan robot.</p>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">SL</span>
+        <div class="brand-text">
+          <p class="eyebrow">Studio / Workspace</p>
+          <h1>SkripLaris <span>Studio</span></h1>
+        </div>
       </div>
-      <span class="badge">Tahap 1</span>
+      <div class="topbar-actions">
+        <span class="status-chip"><i aria-hidden="true"></i>Tahap 01 · Lokal</span>
+        <button type="button" id="themeBtn" class="theme-toggle" aria-label="Ganti ke tema gelap" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <span id="themeLabel">Gelap</span>
+        </button>
+      </div>
     </header>
 
-    <main class="layout">
-      <section class="panel form-panel">
+    <section class="hero" aria-labelledby="heroTitle">
+      <div class="hero-main">
+        <p class="eyebrow">Satu produk · satu gaya · lima belas detik</p>
+        <h2 id="heroTitle">Skrip ringkas yang <em>terdengar manusiawi.</em></h2>
+      </div>
+      <div class="hero-aside">
+        <p>Isi brief, atur layar, lalu biarkan kata-katanya berjalan alami—tanpa nada robot dan tanpa bonyok promosi.</p>
+        <ol class="flow-steps" aria-label="Alur kerja">
+          <li><span class="flow-num">01</span> Brief</li>
+          <li><span class="flow-num">02</span> Layar</li>
+          <li><span class="flow-num">03</span> Skrip</li>
+        </ol>
+      </div>
+    </section>
+
+    <main class="workspace">
+      <section class="card brief-card" aria-labelledby="briefTitle">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Bagian 01</p>
+            <h2 id="briefTitle">Brief Produk</h2>
+          </div>
+          <span class="card-index">01 / 03</span>
+        </div>
+
         <form id="scriptForm">
-          <fieldset>
-            <legend>Produk</legend>
+          <fieldset class="form-section">
+            <legend><span class="step-num">01</span> Identitas</legend>
             <div class="field">
               <label for="productName">Nama produk</label>
               <input type="text" id="productName" placeholder="Contoh: Kopi Susu Gula Aren" required>
@@ -36,80 +86,178 @@
               </div>
             </div>
             <div class="field">
-              <label for="productDescription">Deskripsi</label>
-              <textarea id="productDescription" rows="3" placeholder="Ceritakan singkat keunggulan produk..."></textarea>
+              <label for="productDescription">Deskripsi singkat</label>
+              <textarea id="productDescription" rows="2" placeholder="Ceritakan keunggulan produk dengan bahasa santai..."></textarea>
             </div>
             <div class="field">
-              <label for="productAction">Saran aksi</label>
-              <input type="text" id="productAction" placeholder="Contoh: Cek keranjang, checkout sekarang">
+              <label for="productAction">Saran aksi <span class="hint">arah syuting · pisahkan dengan koma atau baris baru</span></label>
+              <textarea id="productAction" rows="2" placeholder="Contoh mug: air dituangkan, dibawa jalan, shot detail"></textarea>
+              <p class="field-note">Dipakai sebagai panduan adegan, bukan teks di layar 9:16 dan bukan CTA skrip.</p>
             </div>
           </fieldset>
 
-          <fieldset>
-            <legend>Audiens & Gaya Bahasa</legend>
+          <fieldset class="form-section">
+            <legend><span class="step-num">02</span> Audiens &amp; Gaya</legend>
             <div class="field">
               <label for="audience">Audiens</label>
               <input type="text" id="audience" placeholder="Contoh: anak kos, pekerja muda" required>
             </div>
             <div class="field">
-              <label>Gaya bahasa <span class="hint">(maksimal 3)</span></label>
-              <div class="style-chips" id="styleChips">
-                <label class="style-chip"><input type="checkbox" value="Chill"><span>Chill</span></label>
-                <label class="style-chip"><input type="checkbox" value="Ngegas"><span>Ngegas</span></label>
-                <label class="style-chip"><input type="checkbox" value="Kepo"><span>Kepo</span></label>
-                <label class="style-chip"><input type="checkbox" value="Fomo"><span>Fomo</span></label>
-                <label class="style-chip"><input type="checkbox" value="Receh"><span>Receh</span></label>
-                <label class="style-chip"><input type="checkbox" value="Roasting"><span>Roasting</span></label>
+              <label>Gaya bahasa <span class="hint" id="styleQuota">Sisa kuota: 3 gaya</span></label>
+              <div class="style-chips" id="styleChips" role="radiogroup" aria-label="Pilih satu gaya bahasa">
+                <label class="style-chip"><input type="radio" name="style" value="Chill"><span>Chill</span></label>
+                <label class="style-chip"><input type="radio" name="style" value="Ngegas"><span>Ngegas</span></label>
+                <label class="style-chip"><input type="radio" name="style" value="Kepo"><span>Kepo</span></label>
+                <label class="style-chip"><input type="radio" name="style" value="Fomo"><span>Fomo</span></label>
+                <label class="style-chip"><input type="radio" name="style" value="Receh"><span>Receh</span></label>
+                <label class="style-chip"><input type="radio" name="style" value="Roasting"><span>Roasting</span></label>
               </div>
+              <p class="field-note">Satu gaya aktif per generate. Gaya yang sudah dipakai boleh diulang.</p>
             </div>
           </fieldset>
 
-          <fieldset>
-            <legend>Foto Produk</legend>
+          <fieldset class="form-section">
+            <legend><span class="step-num">03</span> Foto Produk</legend>
             <div class="field">
-              <label for="productPhoto">Upload foto <span class="hint">(JPG, PNG, WEBP)</span></label>
-              <input type="file" id="productPhoto" accept="image/jpeg,image/png,image/webp">
+              <label for="productPhoto">Foto <span class="hint">JPG, PNG, WEBP</span></label>
+              <div class="dropzone" id="photoDropzone" role="button" tabindex="0" aria-label="Pilih atau tarik foto produk">
+                <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                  <circle cx="9" cy="10" r="2"></circle>
+                  <path d="m4 17 5-5 4 4 3-3 4 4"></path>
+                </svg>
+                <span class="dropzone-title">Tarik foto produk ke sini</span>
+                <span class="dropzone-hint">atau klik untuk memilih berkas</span>
+                <input type="file" id="productPhoto" class="dropzone-input" accept="image/jpeg,image/png,image/webp">
+              </div>
+              <p class="upload-feedback" id="uploadFeedback" aria-live="polite"></p>
             </div>
           </fieldset>
 
-          <button type="submit" id="generateBtn">Generate Hook & Skrip</button>
+          <button type="submit" id="generateBtn" class="primary-btn">
+            <span>Generate Hook &amp; Skrip</span>
+            <span aria-hidden="true">↗</span>
+          </button>
         </form>
       </section>
 
-      <aside class="preview-panel">
-        <div class="panel">
-          <h2>Pratinjau 9:16</h2>
-          <div class="preview-card" id="previewCard">
-            <div class="preview-placeholder" id="previewPlaceholder">Foto produk</div>
-            <img id="previewImage" alt="Pratinjau produk" hidden>
-            <div class="preview-overlay">
-              <span class="preview-audience" id="previewAudience">Audiens</span>
-              <strong class="preview-name" id="previewName">Nama produk</strong>
-              <span class="preview-meta" id="previewMeta">Harga • Komisi</span>
-              <span class="preview-action" id="previewAction">Saran aksi</span>
-              <div class="preview-styles" id="previewStyles"></div>
+      <div class="studio-column">
+        <section class="card preview-panel" aria-labelledby="previewTitle">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Bagian 02</p>
+              <h2 id="previewTitle">Studio Preview</h2>
+            </div>
+            <span class="card-index">9:16</span>
+          </div>
+
+          <div class="stage-shell">
+            <div class="stage-rail">
+              <span class="stage-label">Product stage</span>
+              <span class="stage-timecode" id="stageTimecode">00:00 / 00:15</span>
+            </div>
+            <div id="previewCard" class="preview-frame" data-text-position="bawah" data-text-size="sedang">
+              <div class="preview-media" id="previewMedia">
+                <div class="preview-placeholder" id="previewPlaceholder">
+                  <span class="placeholder-mark" aria-hidden="true">SL</span>
+                  <span>Foto produk</span>
+                </div>
+                <img id="previewImage" alt="Pratinjau produk" hidden>
+              </div>
+              <span class="screen-watermark" aria-hidden="true">SKRIPLARIS · 15S</span>
+              <div class="preview-overlay">
+                <span class="preview-audience" id="previewAudience">Audiens</span>
+                <strong class="preview-name" id="previewName">Nama produk</strong>
+                <span class="preview-meta" id="previewMeta">Harga • Komisi</span>
+                <div class="preview-styles" id="previewStyles"></div>
+              </div>
+            </div>
+            <p class="stage-footnote">Garis tipis dalam bingkai menandakan area aman teks.</p>
+          </div>
+
+          <div class="guide-card" id="directionCard">
+            <div class="guide-head">
+              <span class="guide-dot" aria-hidden="true"></span>
+              <span>Arah video · panduan adegan</span>
+              <span class="guide-tag">Di luar layar</span>
+            </div>
+            <p id="directionGuide" class="guide-text">Panduan adegan muncul di sini. Tidak ditampilkan di dalam layar 9:16.</p>
+            <p class="guide-note">Bukan teks overlay dan tidak dibacakan sebagai CTA dalam skrip.</p>
+          </div>
+
+          <div class="control-panel" id="previewSettings">
+            <p class="control-title">Pengaturan tampilan</p>
+            <div class="setting-row">
+              <span class="setting-label">Posisi teks</span>
+              <div class="segmented" data-key="textPosition" role="group" aria-label="Posisi teks">
+                <button type="button" data-value="atas">Atas</button>
+                <button type="button" data-value="tengah">Tengah</button>
+                <button type="button" data-value="bawah">Bawah</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Ukuran teks</span>
+              <div class="segmented" data-key="textSize" role="group" aria-label="Ukuran teks">
+                <button type="button" data-value="kecil">Kecil</button>
+                <button type="button" data-value="sedang">Sedang</button>
+                <button type="button" data-value="besar">Besar</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span class="setting-label">Gerakan foto</span>
+              <div class="segmented" data-key="motion" role="group" aria-label="Gerakan foto">
+                <button type="button" data-value="zoom">Zoom in</button>
+                <button type="button" data-value="geser">Geser</button>
+                <button type="button" data-value="fokus">Fokus</button>
+              </div>
             </div>
           </div>
-        </div>
 
-        <div class="panel result-panel">
-          <h2>Hasil</h2>
+          <div class="shot-bar">
+            <button type="button" id="playBtn" class="play-btn">Putar alur</button>
+            <div class="shot-list" id="shotList" role="group" aria-label="Pilih shot">
+              <button type="button" class="shot-btn" data-shot="0">01</button>
+              <button type="button" class="shot-btn" data-shot="1">02</button>
+              <button type="button" class="shot-btn" data-shot="2">03</button>
+              <button type="button" class="shot-btn" data-shot="3">04</button>
+            </div>
+          </div>
+          <div class="shot-status" id="shotStatus" aria-live="polite">Shot 1/4 · 0–3 detik</div>
+        </section>
+
+        <section class="card result-panel" aria-labelledby="resultTitle">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Bagian 03</p>
+              <h2 id="resultTitle">Hasil Generate</h2>
+            </div>
+            <span class="card-index">15 detik</span>
+          </div>
           <div class="result-block">
             <span class="result-label">Hook</span>
-            <p id="hookResult" class="result-text">Hook akan muncul di sini setelah generate.</p>
+            <p id="hookResult" class="hook-text">Hook akan muncul di sini setelah generate.</p>
           </div>
           <div class="result-block">
-            <span class="result-label">Skrip 15 Detik</span>
-            <p id="scriptResult" class="result-text script-text">Skrip akan muncul di sini setelah generate.</p>
+            <span class="result-label">Skrip 15 detik</span>
+            <p id="scriptResult" class="script-readout">Skrip akan muncul di sini setelah generate.</p>
           </div>
-          <div class="secondary-actions">
-            <button type="button" id="copyBtn" class="btn-secondary">Salin Teks</button>
-            <button type="button" id="resetBtn" class="btn-secondary btn-danger">Reset Data</button>
+          <div class="result-actions single">
+            <button type="button" id="shuffleBtn" class="secondary-btn">Acak Variasi</button>
+          </div>
+          <div class="result-actions">
+            <button type="button" id="copyBtn" class="secondary-btn">Salin Teks</button>
+            <button type="button" id="resetBtn" class="secondary-btn danger-btn">Reset Data</button>
           </div>
           <span id="copyStatus" class="copy-status" aria-live="polite"></span>
-        </div>
-      </aside>
+        </section>
+      </div>
     </main>
+
+    <footer class="app-footer">
+      <span>SkripLaris Studio</span>
+      <span>Data tersimpan di perangkat Anda</span>
+      <span>Tanpa akun, tanpa server</span>
+    </footer>
   </div>
 
   <script src="js/storage.js"></script>

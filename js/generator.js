@@ -1,5 +1,7 @@
 window.Generator = (function () {
   var TIME_LABELS = ['0–3 detik', '3–6 detik', '6–11 detik', '11–15 detik'];
+  var STYLES = ['Chill', 'Ngegas', 'Kepo', 'Fomo', 'Receh', 'Roasting'];
+  var lastPicks = {};
 
   var HOOKS = {
     Chill: [
@@ -29,31 +31,68 @@ window.Generator = (function () {
   };
 
   var OPENERS = {
-    Chill: 'Oke, ambil napas dulu. {name} itu',
-    Ngegas: '{audience}, ini penting. {name} itu',
-    Kepo: 'Aku coba sendiri, dan {name} ternyata',
-    Fomo: 'Karena {audience} pada ngerekomendasin, aku coba {name}. Ternyata',
-    Receh: 'Dengerin dong, {name} itu',
-    Roasting: 'Jangan salahkan aku kalau nanti kamu ketagihan. {name} itu'
+    Chill: [
+      'Oke, ambil napas dulu. {name} itu',
+      'Buat {audience}, {name} itu'
+    ],
+    Ngegas: [
+      '{audience}, ini penting. {name} itu',
+      'Dengerin aku, {name} itu'
+    ],
+    Kepo: [
+      'Aku coba sendiri, dan {name} ternyata',
+      'Aku penasaran banget sama {name}. Ternyata'
+    ],
+    Fomo: [
+      'Karena {audience} pada ngerekomendasin, aku coba {name}. Ternyata',
+      '{audience} pada ambil {name}. Aku jadi ikutan. Hasilnya'
+    ],
+    Receh: [
+      'Dengerin dong, {name} itu',
+      '{audience}, jangan kecil-kecilin {name}. Soalnya'
+    ],
+    Roasting: [
+      'Jangan salahkan aku kalau nanti kamu ketagihan. {name} itu',
+      'Masih pakai yang lama? Coba {name}. Ternyata'
+    ]
   };
 
   var TONES = {
-    Chill: 'Nggak perlu buru-buru, nikmatin aja.',
-    Ngegas: 'Jangan tunda-tunda, langsung gas.',
-    Kepo: 'Aku sendiri sampai penasaran banget.',
-    Fomo: 'Yang lain sudah duluan, jangan jadi yang terakhir.',
-    Receh: 'Harganya receh, senangnya dapet banget.',
-    Roasting: 'Kalau masih pakai yang lama, yuk sadar sekarang.'
+    Chill: ['Nggak perlu buru-buru, nikmatin aja.', 'Pelan-pelan saja, yang penting nyaman.'],
+    Ngegas: ['Jangan tunda-tunda, langsung gas.', 'Nggak usah dipikir panjang, ambil kesempatannya.'],
+    Kepo: ['Aku sendiri sampai penasaran banget.', 'Tiap detailnya bikin ingin tahu terus.'],
+    Fomo: ['Yang lain sudah duluan, jangan jadi yang terakhir.', 'Kesempatan kayak gini nggak datang dua kali.'],
+    Receh: ['Harganya receh, senangnya dapet banget.', 'Kecil di kantong, besar di rasa.'],
+    Roasting: ['Kalau masih pakai yang lama, yuk sadar sekarang.', 'Masih ngandelin cara lama? Ini saatnya pindah.']
   };
 
   var CLOSERS = [
-    '{action}. Coba sekarang, nggak perlu mikir panjang.',
-    '{action}. Serius, ini worth it buat dicoba.',
-    '{action}. Yuk, langsung saja sebelum kehabisan.'
+    'Mau coba? Langsung ambil sekarang, nggak perlu mikir panjang.',
+    'Kalau kamu tertarik, cek detailnya sekarang juga.',
+    'Jangan cuma dilihat. Coba sekarang, sebelum kehabisan.',
+    'Simpan dulu namanya, siapa tahu kamu butuh nanti.',
+    'Coba sekali aja, janji nggak nyesel.'
   ];
 
-  function pick(list) {
-    return list[Math.floor(Math.random() * list.length)];
+  var FALLBACK_DIRECTIONS = [
+    'Shot awal: {name} jadi fokus utama dengan pencahayaan lembut.',
+    'Detail: perlihatkan tekstur atau bagian paling menarik dari {name}.',
+    'Adegan pakai: {name} digunakan secara alami oleh {audience}.',
+    'Tutup: komposisi rapi {name} sebagai gambar terakhir.'
+  ];
+
+  function normalizeStyle(style) {
+    return STYLES.indexOf(style) !== -1 ? style : 'Chill';
+  }
+
+  function pick(list, key) {
+    if (!list.length) return '';
+    var index = Math.floor(Math.random() * list.length);
+    if (key && list.length > 1 && lastPicks[key] === index) {
+      index = (index + 1) % list.length;
+    }
+    if (key) lastPicks[key] = index;
+    return list[index];
   }
 
   function fill(text, data) {
@@ -61,44 +100,89 @@ window.Generator = (function () {
     return text
       .replace(/\{name\}/g, data.name)
       .replace(/\{audience\}/g, data.audience)
-      .replace(/\{desc\}/g, desc)
-      .replace(/\{action\}/g, data.action || 'langsung cek saja');
+      .replace(/\{desc\}/g, desc);
   }
 
-  function buildHook(data, styles) {
-    var style = styles[0] || 'Chill';
-    return fill(pick(HOOKS[style]), data);
+  function parseDirections(action) {
+    return String(action || '')
+      .split(/\n+|;|,/)
+      .map(function (text) { return text.trim(); })
+      .filter(Boolean)
+      .slice(0, 4);
   }
 
-  function buildParts(data, styles) {
-    var s0 = styles[0] || 'Chill';
-    var s1 = styles[1] || null;
-    var s2 = styles[2] || null;
+  function buildDirections(data) {
+    var custom = parseDirections(data.action);
+    return FALLBACK_DIRECTIONS.map(function (text, index) {
+      return custom[index] || fill(text, data);
+    });
+  }
 
+  function calculateDurations(parts) {
+    var total = 15000;
+    var weights = parts.map(function (text) { return Math.max(30, text.length); });
+    var weightSum = weights.reduce(function (a, b) { return a + b; }, 0);
+    var durations = weights.map(function (weight) {
+      return Math.max(2500, Math.min(5000, Math.round(total * weight / weightSum)));
+    });
+    var diff = total - durations.reduce(function (a, b) { return a + b; }, 0);
+    var guard = 0;
+    while (diff !== 0 && guard < 30) {
+      var target = -1;
+      var best = -1;
+      durations.forEach(function (value, index) {
+        if (diff > 0 && value < 5000 && value > best) {
+          best = value;
+          target = index;
+        }
+        if (diff < 0 && value > 2500 && (best === -1 || value < best)) {
+          best = value;
+          target = index;
+        }
+      });
+      if (target === -1) break;
+      var step = diff > 0 ? Math.min(100, diff) : Math.max(-100, diff);
+      durations[target] += step;
+      diff -= step;
+      guard++;
+    }
+    return durations;
+  }
+
+  function buildHook(data, style) {
+    return fill(pick(HOOKS[style], 'hook:' + style), data);
+  }
+
+  function buildParts(data, style) {
     var details = [];
     if (data.price) details.push('Harganya ' + data.price);
     if (data.commission) details.push('komisi ' + data.commission);
     var priceLine = details.length ? details.join(', ') + '. ' : '';
 
-    var part1 = fill(pick(OPENERS[s0]) + ' {desc}. ' + pick(TONES[s0]), data);
-    var part2 = fill('Buat {audience}, ini pas banget dipakai pas butuh sesuatu yang nggak ribet.', data);
-    if (s1) part2 += ' ' + pick(TONES[s1]);
+    var part1 = fill(pick(OPENERS[style], 'opener:' + style) + ' {desc}. ' + pick(TONES[style], 'tone1:' + style), data);
+    var part2 = fill('Buat {audience}, ini pas banget dipakai pas butuh sesuatu yang nggak ribet. ' + pick(TONES[style], 'tone2:' + style), data);
     var part3 = priceLine + 'Isinya jujur, nggak ada yang dibesar-besarin.';
-    if (s2) part3 += ' ' + pick(TONES[s2]);
-    var part4 = fill(pick(CLOSERS), data);
+    var part4 = fill(pick(CLOSERS, 'closer'), data);
 
     return [part1, part2, part3, part4];
   }
 
   function generate(data) {
-    var styles = (data.styles || []).slice(0, 3);
-    var hook = buildHook(data, styles);
-    var parts = buildParts(data, styles);
+    var style = normalizeStyle(data.style || (data.styles || [])[0]);
+    var hook = buildHook(data, style);
+    var parts = buildParts(data, style);
     var script = parts.map(function (text, index) {
       return '[' + TIME_LABELS[index] + '] ' + text;
     }).join('\n');
-    return { hook: hook, script: script, parts: parts };
+    return {
+      style: style,
+      hook: hook,
+      script: script,
+      parts: parts,
+      directions: buildDirections(data),
+      durations: calculateDurations(parts)
+    };
   }
 
-  return { generate: generate, timeLabels: TIME_LABELS };
+  return { generate: generate, timeLabels: TIME_LABELS, parseDirections: parseDirections };
 })();

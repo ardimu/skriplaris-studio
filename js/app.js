@@ -1,16 +1,217 @@
 (function () {
+  var THEME_KEY = 'skriplaris_theme';
+  var PREVIEW_KEY = 'skriplaris_preview_settings';
+  var QUOTA_KEY = 'skriplaris_style_quota';
+  var SHOT_DURATIONS = [3000, 3000, 5000, 4000];
+  var shotDurations = SHOT_DURATIONS.slice();
+  var FALLBACK_LABELS = ['0–3 detik', '3–6 detik', '6–11 detik', '11–15 detik'];
+  var SHOT_LABELS = (typeof Generator !== 'undefined' && Generator.timeLabels) ? Generator.timeLabels : FALLBACK_LABELS;
+  var DEFAULT_PREVIEW = { textPosition: 'bawah', textSize: 'sedang', motion: 'geser' };
+  var STYLES = ['Chill', 'Ngegas', 'Kepo', 'Fomo', 'Receh', 'Roasting'];
+  var STYLE_QUOTA = 3;
+  var ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
   var form = document.getElementById('scriptForm');
-  var styleInputs = Array.prototype.slice.call(document.querySelectorAll('#styleChips input[type="checkbox"]'));
+  var styleInputs = Array.prototype.slice.call(document.querySelectorAll('#styleChips input[type="radio"]'));
+  var styleQuotaLabel = document.getElementById('styleQuota');
+  var directionCard = document.getElementById('directionCard');
+  var directionGuide = document.getElementById('directionGuide');
   var photoInput = document.getElementById('productPhoto');
+  var photoDropzone = document.getElementById('photoDropzone');
+  var uploadFeedback = document.getElementById('uploadFeedback');
+  var previewCard = document.getElementById('previewCard');
+  var previewMedia = document.getElementById('previewMedia');
   var previewImage = document.getElementById('previewImage');
   var previewPlaceholder = document.getElementById('previewPlaceholder');
+  var previewSettingsRoot = document.getElementById('previewSettings');
+  var stageTimecode = document.getElementById('stageTimecode');
+  var playBtn = document.getElementById('playBtn');
+  var shotButtons = Array.prototype.slice.call(document.querySelectorAll('#shotList .shot-btn'));
+  var shotStatus = document.getElementById('shotStatus');
+  var shuffleBtn = document.getElementById('shuffleBtn');
   var copyBtn = document.getElementById('copyBtn');
   var resetBtn = document.getElementById('resetBtn');
   var copyStatus = document.getElementById('copyStatus');
-  var MAX_STYLES = 3;
+  var themeBtn = document.getElementById('themeBtn');
+  var themeLabel = document.getElementById('themeLabel');
 
-  function selectedStyles() {
-    return styleInputs.filter(function (input) { return input.checked; }).map(function (input) { return input.value; });
+  var previewSettings = loadPreviewSettings();
+  var styleQuota = loadStyleQuota();
+  var currentShot = 0;
+  var isPlaying = false;
+  var playTimers = [];
+
+  function readTheme() {
+    try {
+      return window.localStorage.getItem(THEME_KEY);
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeTheme(theme) {
+    try {
+      window.localStorage.setItem(THEME_KEY, theme);
+    } catch (err) {}
+  }
+
+  function applyTheme(theme) {
+    var next = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    themeLabel.textContent = next === 'dark' ? 'Terang' : 'Gelap';
+    themeBtn.setAttribute('aria-label', next === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
+    themeBtn.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+    themeBtn.setAttribute('title', next === 'dark' ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
+  }
+
+  function initTheme() {
+    var saved = readTheme();
+    applyTheme(saved === 'dark' || saved === 'light' ? saved : 'light');
+  }
+
+  function currentTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+  }
+
+  function loadPreviewSettings() {
+    try {
+      var raw = window.localStorage.getItem(PREVIEW_KEY);
+      if (!raw) return Object.assign({}, DEFAULT_PREVIEW);
+      var parsed = JSON.parse(raw);
+      return {
+        textPosition: ['atas', 'tengah', 'bawah'].indexOf(parsed.textPosition) !== -1 ? parsed.textPosition : DEFAULT_PREVIEW.textPosition,
+        textSize: ['kecil', 'sedang', 'besar'].indexOf(parsed.textSize) !== -1 ? parsed.textSize : DEFAULT_PREVIEW.textSize,
+        motion: ['zoom', 'geser', 'fokus'].indexOf(parsed.motion) !== -1 ? parsed.motion : DEFAULT_PREVIEW.motion
+      };
+    } catch (err) {
+      return Object.assign({}, DEFAULT_PREVIEW);
+    }
+  }
+
+  function savePreviewSettings() {
+    try {
+      window.localStorage.setItem(PREVIEW_KEY, JSON.stringify(previewSettings));
+    } catch (err) {}
+  }
+
+  function applyPreviewSettings() {
+    previewCard.setAttribute('data-text-position', previewSettings.textPosition);
+    previewCard.setAttribute('data-text-size', previewSettings.textSize);
+    Array.prototype.forEach.call(previewSettingsRoot.querySelectorAll('.segmented'), function (group) {
+      var key = group.getAttribute('data-key');
+      Array.prototype.forEach.call(group.querySelectorAll('button'), function (button) {
+        var active = button.getAttribute('data-value') === previewSettings[key];
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    });
+  }
+
+  function loadStyleQuota() {
+    try {
+      var raw = window.localStorage.getItem(QUOTA_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(function (value, index, list) {
+        return STYLES.indexOf(value) !== -1 && list.indexOf(value) === index;
+      }).slice(0, STYLE_QUOTA);
+    } catch (err) {
+      return [];
+    }
+  }
+
+  function saveStyleQuota() {
+    try {
+      window.localStorage.setItem(QUOTA_KEY, JSON.stringify(styleQuota));
+    } catch (err) {}
+  }
+
+  function updateStyleQuota() {
+    var sisa = STYLE_QUOTA - styleQuota.length;
+    styleQuotaLabel.textContent = 'Sisa kuota: ' + sisa + ' gaya';
+  }
+
+  function registerStyle(style) {
+    if (STYLES.indexOf(style) === -1) return false;
+    if (styleQuota.indexOf(style) !== -1) return true;
+    if (styleQuota.length >= STYLE_QUOTA) return false;
+    styleQuota.push(style);
+    saveStyleQuota();
+    updateStyleQuota();
+    return true;
+  }
+
+  function formatClock(milliseconds) {
+    var seconds = Math.max(0, Math.round(milliseconds / 1000));
+    var minutes = Math.floor(seconds / 60);
+    var rest = seconds % 60;
+    return (minutes < 10 ? '0' : '') + minutes + ':' + (rest < 10 ? '0' : '') + rest;
+  }
+
+  function updateTimecode(index) {
+    var elapsed = shotDurations.slice(0, index).reduce(function (a, b) { return a + b; }, 0);
+    var total = shotDurations.reduce(function (a, b) { return a + b; }, 0);
+    stageTimecode.textContent = formatClock(elapsed) + ' / ' + formatClock(total);
+  }
+
+  function clearMotion() {
+    previewMedia.classList.remove('motion-zoom', 'motion-geser', 'motion-fokus');
+    previewMedia.style.removeProperty('--motion-duration');
+  }
+
+  function setShot(index, autoAdvance, withMotion) {
+    var animate = withMotion !== false;
+    clearMotion();
+    currentShot = index;
+    if (animate) {
+      void previewMedia.offsetWidth;
+      previewMedia.style.setProperty('--motion-duration', (shotDurations[index] / 1000) + 's');
+      previewMedia.classList.add('motion-' + previewSettings.motion);
+    }
+    shotButtons.forEach(function (button, i) {
+      var active = i === index;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    shotStatus.textContent = 'Shot ' + (index + 1) + '/4 · ' + (SHOT_LABELS[index] || FALLBACK_LABELS[index]) + ' · ' + (shotDurations[index] / 1000).toFixed(1).replace('.', ',') + ' dtk';
+    updateTimecode(index);
+
+    playTimers.forEach(function (timer) { window.clearTimeout(timer); });
+    playTimers = [];
+    if (autoAdvance) {
+      playTimers.push(window.setTimeout(function () {
+        if (!isPlaying) return;
+        if (index < shotDurations.length - 1) {
+          setShot(index + 1, true, true);
+        } else {
+          stopPlayback();
+        }
+      }, shotDurations[index]));
+    }
+  }
+
+  function stopPlayback() {
+    isPlaying = false;
+    playTimers.forEach(function (timer) { window.clearTimeout(timer); });
+    playTimers = [];
+    playBtn.textContent = 'Putar alur';
+  }
+
+  function togglePlayback() {
+    if (isPlaying) {
+      stopPlayback();
+      clearMotion();
+      return;
+    }
+    isPlaying = true;
+    playBtn.textContent = 'Hentikan';
+    setShot(0, true, true);
+  }
+
+  function selectedStyle() {
+    var checked = styleInputs.filter(function (input) { return input.checked; });
+    return checked.length ? checked[0].value : null;
   }
 
   function setImage(src) {
@@ -25,14 +226,70 @@
     }
   }
 
+  function showUploadFeedback(message, isError) {
+    uploadFeedback.textContent = message;
+    uploadFeedback.classList.toggle('is-error', !!isError);
+  }
+
+  function clearUploadFeedback() {
+    uploadFeedback.textContent = '';
+    uploadFeedback.classList.remove('is-error');
+  }
+
+  function handlePhotoFile(file) {
+    if (!file) return;
+    if (ALLOWED_PHOTO_TYPES.indexOf(file.type) === -1) {
+      showUploadFeedback('Format belum didukung. Pakai JPG, PNG, atau WEBP ya.', true);
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function (event) {
+      setImage(event.target.result);
+      Storage.saveForm(collectData());
+      showUploadFeedback('Foto siap dipreview.');
+    };
+    reader.onerror = function () {
+      showUploadFeedback('Gagal membaca foto. Coba lagi ya.', true);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function preventDefaults(event) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  function parseDirections(action) {
+    if (typeof Generator !== 'undefined' && Generator.parseDirections) {
+      return Generator.parseDirections(action);
+    }
+    return String(action || '')
+      .split(/\n+|;|,/)
+      .map(function (text) { return text.trim(); })
+      .filter(Boolean)
+      .slice(0, 4);
+  }
+
+  function showDirections(directions) {
+    var list = Array.isArray(directions) ? directions : [];
+    directionGuide.textContent = list.length
+      ? list.join(' · ')
+      : 'Panduan adegan muncul di sini. Tidak ditampilkan di dalam layar 9:16.';
+    directionCard.classList.toggle('is-filled', list.length > 0);
+    shotButtons.forEach(function (button, index) {
+      if (list[index]) button.title = list[index];
+      else button.removeAttribute('title');
+    });
+  }
+
   function updatePreviewStyles() {
     var wrap = document.getElementById('previewStyles');
     wrap.innerHTML = '';
-    selectedStyles().forEach(function (value) {
-      var span = document.createElement('span');
-      span.textContent = value;
-      wrap.appendChild(span);
-    });
+    var style = selectedStyle();
+    if (!style) return;
+    var span = document.createElement('span');
+    span.textContent = style;
+    wrap.appendChild(span);
   }
 
   function updatePreview() {
@@ -41,7 +298,7 @@
     var price = document.getElementById('productPrice').value;
     var commission = document.getElementById('productCommission').value;
     document.getElementById('previewMeta').textContent = [price, commission].filter(Boolean).join(' • ') || 'Harga • Komisi';
-    document.getElementById('previewAction').textContent = document.getElementById('productAction').value || 'Saran aksi';
+    showDirections(parseDirections(document.getElementById('productAction').value));
     updatePreviewStyles();
   }
 
@@ -54,7 +311,7 @@
       action: document.getElementById('productAction').value.trim(),
       audience: document.getElementById('audience').value.trim(),
       photo: previewImage.src || null,
-      styles: selectedStyles()
+      style: selectedStyle()
     };
   }
 
@@ -65,11 +322,16 @@
     document.getElementById('productDescription').value = data.description || '';
     document.getElementById('productAction').value = data.action || '';
     document.getElementById('audience').value = data.audience || '';
+    var style = data.style || (data.styles || [])[0] || null;
     styleInputs.forEach(function (input) {
-      input.checked = (data.styles || []).indexOf(input.value) !== -1;
+      input.checked = input.value === style;
     });
+    if (style && !registerStyle(style)) {
+      styleInputs.forEach(function (input) { input.checked = false; });
+    }
     setImage(data.photo || null);
     updatePreview();
+    if (Array.isArray(data.directions)) showDirections(data.directions);
   }
 
   function showResult(result) {
@@ -77,9 +339,15 @@
     document.getElementById('scriptResult').textContent = result.script || 'Skrip akan muncul di sini setelah generate.';
   }
 
+  var statusTimer = null;
+
   function flashStatus(message) {
     copyStatus.textContent = message;
-    window.setTimeout(function () { copyStatus.textContent = ''; }, 2000);
+    if (statusTimer) window.clearTimeout(statusTimer);
+    statusTimer = window.setTimeout(function () {
+      copyStatus.textContent = '';
+      statusTimer = null;
+    }, 2000);
   }
 
   function fallbackCopy(text) {
@@ -114,34 +382,123 @@
     }
   }
 
+  function generateResult() {
+    var data = collectData();
+    if (!data.name || !data.audience) return;
+    if (!data.style) {
+      flashStatus('Pilih satu gaya bahasa');
+      return;
+    }
+    if (!registerStyle(data.style)) {
+      flashStatus('Kuota 3 gaya tercapai');
+      return;
+    }
+    var generated = Generator.generate(data);
+    if (Array.isArray(generated.durations) && generated.durations.length === shotDurations.length) {
+      shotDurations = generated.durations.slice();
+      updateTimecode(currentShot);
+    }
+    var result = Object.assign({}, data, generated, { createdAt: new Date().toISOString() });
+    showResult(result);
+    showDirections(generated.directions);
+    Storage.saveForm(data);
+    Storage.saveResult(result);
+    return result;
+  }
+
   function resetData() {
     form.reset();
     setImage(null);
+    clearUploadFeedback();
     styleInputs.forEach(function (input) { input.checked = false; });
+    styleQuota = [];
+    saveStyleQuota();
+    updateStyleQuota();
+    shotDurations = SHOT_DURATIONS.slice();
     showResult({});
+    showDirections([]);
     Storage.clearAll();
+    stopPlayback();
+    setShot(0, false, false);
     updatePreview();
     flashStatus('Data dihapus');
   }
 
+  initTheme();
+
+  themeBtn.addEventListener('click', function () {
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    applyTheme(next);
+    writeTheme(next);
+  });
+
+  Array.prototype.forEach.call(previewSettingsRoot.querySelectorAll('.segmented'), function (group) {
+    group.addEventListener('click', function (event) {
+      var target = event.target;
+      while (target && target !== group && !(target.getAttribute && target.getAttribute('data-value'))) {
+        target = target.parentNode;
+      }
+      if (!target || target === group) return;
+      var key = group.getAttribute('data-key');
+      var value = target.getAttribute('data-value');
+      if (!key || !value || previewSettings[key] === value) return;
+      previewSettings[key] = value;
+      applyPreviewSettings();
+      savePreviewSettings();
+      if (key === 'motion') setShot(currentShot, false, true);
+    });
+  });
+
+  playBtn.addEventListener('click', togglePlayback);
+
+  shotButtons.forEach(function (button, index) {
+    button.addEventListener('click', function () {
+      stopPlayback();
+      setShot(index, false, true);
+    });
+  });
+
   styleInputs.forEach(function (input) {
     input.addEventListener('change', function () {
-      if (selectedStyles().length > MAX_STYLES) {
-        input.checked = false;
-        flashStatus('Maksimal 3 gaya');
-        return;
-      }
       updatePreviewStyles();
     });
   });
 
   photoInput.addEventListener('change', function () {
-    var file = photoInput.files[0];
-    if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function (event) { setImage(event.target.result); };
-    reader.readAsDataURL(file);
+    handlePhotoFile(photoInput.files[0]);
+    photoInput.value = '';
   });
+
+  ['dragenter', 'dragover'].forEach(function (type) {
+    photoDropzone.addEventListener(type, function (event) {
+      preventDefaults(event);
+      photoDropzone.classList.add('is-dragging');
+    });
+  });
+
+  photoDropzone.addEventListener('dragleave', function (event) {
+    preventDefaults(event);
+    if (photoDropzone.contains(event.relatedTarget)) return;
+    photoDropzone.classList.remove('is-dragging');
+  });
+
+  photoDropzone.addEventListener('drop', function (event) {
+    preventDefaults(event);
+    photoDropzone.classList.remove('is-dragging');
+    var files = event.dataTransfer && event.dataTransfer.files;
+    if (!files || !files.length) return;
+    handlePhotoFile(files[0]);
+  });
+
+  photoDropzone.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      photoInput.click();
+    }
+  });
+
+  window.addEventListener('dragover', function (event) { event.preventDefault(); });
+  window.addEventListener('drop', function (event) { event.preventDefault(); });
 
   ['productName', 'audience', 'productPrice', 'productCommission', 'productAction'].forEach(function (id) {
     document.getElementById(id).addEventListener('input', updatePreview);
@@ -149,22 +506,28 @@
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    var data = collectData();
-    if (!data.name || !data.audience) return;
-    var generated = Generator.generate(data);
-    var result = Object.assign({}, data, generated, { createdAt: new Date().toISOString() });
-    showResult(result);
-    Storage.saveForm(data);
-    Storage.saveResult(result);
+    generateResult();
+  });
+
+  shuffleBtn.addEventListener('click', function () {
+    generateResult();
+    flashStatus('Variasi diperbarui');
   });
 
   copyBtn.addEventListener('click', copyText);
   resetBtn.addEventListener('click', resetData);
 
   window.addEventListener('DOMContentLoaded', function () {
+    applyPreviewSettings();
+    updateStyleQuota();
+    setShot(0, false, false);
     var saved = Storage.loadLast() || Storage.loadForm();
     if (saved) {
       applyForm(saved);
+      if (Array.isArray(saved.durations) && saved.durations.length === shotDurations.length) {
+        shotDurations = saved.durations.slice();
+        updateTimecode(currentShot);
+      }
       if (saved.hook || saved.script) showResult(saved);
     } else {
       updatePreview();
