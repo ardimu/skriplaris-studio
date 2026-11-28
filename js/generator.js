@@ -5,86 +5,168 @@ window.Generator = (function () {
 
   var HOOKS = {
     Chill: [
-      'Buat {audience} yang lagi cari sesuatu yang enak tanpa ribet... {name} patut kamu coba.',
-      'Kerjaan bisa ditunda sebentar. {name} nimpa mood kamu duluan.',
-      'Kalau lagi pengen yang sederhana, {name} bisa jadi pilihan.'
+      'Buat {audience} yang pengen sesuatu simpel, {name} enaknya nggak dibikin ribet.',
+      'Lagi pengen vibe santai? {name} bisa nemenin tanpa drama.',
+      '{audience}, {name} itu kayak tombol pause buat hari yang penuh.'
     ],
     Ngegas: [
-      '{audience}, jangan bilang belum coba {name}. Ini bukan sekadar produk, ini kebutuhan.',
-      'Serius deh, {name} itu game changer buat {audience}. Jangan sampai ketinggalan.',
-      '{audience}, serius, {name} jangan dilewatin. Ini bukan basa-basi.'
+      '{audience}, jangan nunda. {name} harus masuk list hari ini.',
+      'Serius, {name} bukan buat dilihat doang. Gas coba sekarang.',
+      'Stop scroll, {audience}. {name} layak dapet perhatian kamu.'
     ],
     Kepo: [
-      'Penasaran kenapa {audience} pada bicarin {name}? Ada yang menarik di sini.',
-      'Aku juga awalnya cuma iseng. Tapi {name} bikin aku penasaran terus.',
-      'Ada apa sih sama {name} sampai {audience} ribut sendiri?'
+      'Aku penasaran banget sama {name}, ternyata ada yang beda.',
+      '{audience} pada ngobrolin {name}. Aku jadi pengen cek juga.',
+      'Awalnya cuma iseng. Eh, {name} bikin aku curiga terus.'
     ],
     Fomo: [
-      '{name} lagi rame banget. {audience} lain sudah lebih dulu, kamu kapan?',
-      'Masih belum coba {name}? Yang lain sudah pada ambil dua kali.',
-      'Yang rame itu bukan tanpa alasan. {name} lagi jadi incaran {audience}.'
+      '{audience} pada ambil {name}, aku jadi ikutan. Ternyata rame beneran.',
+      'Lagi rame di timeline: {name}. Aku baru coba.',
+      'Kalau {audience} pada pakai {name}, ada alasannya.'
     ],
     Receh: [
-      '{audience}, denger dong. {name} itu receh, tapi bikin nagih.',
-      'Jangan remehin {name}. Kelihatannya biasa, ujung-ujungnya ketagihan.',
-      '{audience}, jangan tertawa dulu. {name} itu murah, tapi efeknya nyata.'
+      '{audience}, denger ya. {name} itu receh, efeknya nggak receh.',
+      'Jangan tertawa dulu. {name} murah, tapi bikin senyum sendiri.',
+      'Dompet aman, mood naik. {name} itu andalan receh.'
     ],
     Roasting: [
-      '{audience} masih pakai yang lama? {name} datang buat ngubah kebiasaanmu.',
-      'Masih setia sama cara lama? {name} bakal bikin kamu sadar sendiri.',
-      '{audience}, jangan pura-pura nggak butuh {name}. Ini saatnya jujur.'
+      '{audience}, jangan pura-pura nggak butuh {name}.',
+      'Masih pakai yang lama? {name} datang buat nyadarain kamu.',
+      'Santai, aku nggak ngejek. {name} bikin kamu sadar sendiri.'
     ]
   };
 
-  var OPENERS = {
+  var BODY1 = {
     Chill: [
-      'Oke, ambil napas dulu. {name} itu',
-      'Buat {audience}, {name} itu',
-      'Santai dulu. {name} itu'
+      'Gak usah mikir panjang, {desc} udah cukup bikin betah.',
+      'Ambil, pakai, rasain. {desc} sederhana tapi nyaman.',
+      'Nggak perlu alasan besar. {name} gampang cocok: {desc}.'
     ],
     Ngegas: [
-      '{audience}, ini penting. {name} itu',
-      'Dengerin aku, {name} itu',
-      'Ini serius, {name} itu'
+      'Tanpa basa-basi: {desc} langsung kerasa.',
+      'Gak perlu story panjang. {name} kerjaannya langsung nyata.',
+      'Coba sekali, kamu bakal ngerti kenapa aku gas terus.'
     ],
     Kepo: [
-      'Aku coba sendiri, dan {name} ternyata',
-      'Aku penasaran banget sama {name}. Ternyata',
-      'Aku nggak nyangka. {name} ternyata'
+      'Pas dicoba, {desc} langsung kelihatan. Aku makin penasaran.',
+      'Aku cek detailnya satu-satu. Ternyata nggak cuma tampang.',
+      'Yang bikin aku nanya: kenapa {name} gampang nyaman?'
     ],
     Fomo: [
-      'Karena {audience} pada ngerekomendasin, aku coba {name}. Ternyata',
-      '{audience} pada ambil {name}. Aku jadi ikutan. Hasilnya',
-      'Rame banget {name} minggu ini. Aku penasaran, ternyata'
+      'Aku tadinya skeptis. Setelah coba, aku ngerti kenapa pada ngerekomendasin.',
+      'Rame bukan karena hype doang. {desc} kerasa.',
+      'Yang pada ambil bilang gampang nyaman. Aku setuju.'
     ],
     Receh: [
-      'Dengerin dong, {name} itu',
-      '{audience}, jangan kecil-kecilin {name}. Soalnya',
-      'Oke, jangan remehin {name}. Soalnya'
+      'Kelihatannya biasa. Eh, {desc} malah bikin nagih.',
+      'Aku kira cuma lucu. Ternyata dipakai terus.',
+      'Harganya kecil, tapi {name} gampang jadi favorit.'
     ],
     Roasting: [
-      'Jangan salahkan aku kalau nanti kamu ketagihan. {name} itu',
-      'Masih pakai yang lama? Coba {name}. Ternyata',
-      'Jujur aja, {name} bikin sadar. Soalnya'
+      'Coba lihat {desc}. Masih pakai yang lama? Serius deh.',
+      'Aku juga gitu dulu. Sekarang {name} jadi kebiasaan.',
+      'Nggak usah dibela. {name} memang lebih enak dipakai.'
     ]
   };
 
-  var TONES = {
-    Chill: ['Nggak perlu buru-buru, nikmatin aja.', 'Pelan-pelan saja, yang penting nyaman.', 'Nggak usah dipaksa, yang penting enak dipakai.'],
-    Ngegas: ['Jangan tunda-tunda, langsung gas.', 'Nggak usah dipikir panjang, ambil kesempatannya.', 'Waktunya ambil keputusan, jangan cuma nonton.'],
-    Kepo: ['Aku sendiri sampai penasaran banget.', 'Tiap detailnya bikin ingin tahu terus.', 'Aku saja penasaran sampai cek detailnya.'],
-    Fomo: ['Yang lain sudah duluan, jangan jadi yang terakhir.', 'Kesempatan kayak gini nggak datang dua kali.', 'Yang sudah ambil bilang nggak nyesel.'],
-    Receh: ['Harganya receh, senangnya dapet banget.', 'Kecil di kantong, besar di rasa.', 'Murahnya bikin senyum sendiri.'],
-    Roasting: ['Kalau masih pakai yang lama, yuk sadar sekarang.', 'Masih ngandelin cara lama? Ini saatnya pindah.', 'Kalau belum coba, jangan langsung sok sibuk.']
+  var BODY2 = {
+    Chill: [
+      'Buat {audience}, ini bukan soal heboh. Cuma enak dipakai tiap hari.',
+      '{audience} bakal notice dari cara pakainya yang gak ribet.',
+      'Paling suka kalau {name} nggak nuntut apa-apa. Tinggal jalan.'
+    ],
+    Ngegas: [
+      'Buat {audience} yang benci ribet, ini jalan pintasnya.',
+      'Kalau masih pakai yang lama, ini saatnya pindah.',
+      '{audience}, jangan cuma jadi penonton. Ambil peran.'
+    ],
+    Kepo: [
+      'Buat {audience} yang suka cari tahu, ini banyak yang dipelototin.',
+      'Tiap sudutnya ada cerita. Aku sampai lupa waktu.',
+      '{audience}, coba perhatiin bagian yang sering dilewat.'
+    ],
+    Fomo: [
+      'Buat {audience}, ini udah jadi pembicaraan. Gak mau ketinggalan? Ikut coba.',
+      'Tiap hari aku lihat {name} muncul lagi. Pasti ada yang bikin betah.',
+      'Gak usah jadi yang terakhir nyoba. Ini gampang nempel.'
+    ],
+    Receh: [
+      'Buat {audience} yang suka hemat, ini menyenangkan banget.',
+      'Beli receh, dapet cerita. Siapa yang nolak?',
+      'Gak perlu serius buat seneng. {name} bikin hari lebih ringan.'
+    ],
+    Roasting: [
+      'Buat {audience} yang bilang "nanti aja", ini tadi aja.',
+      'Kalau masih nunda, {name} bakal nungguin terus.',
+      'Jangan jadi yang paling telat sadar di grup.'
+    ]
   };
 
-  var CLOSERS = [
-    'Mau coba? Langsung ambil sekarang, nggak perlu mikir panjang.',
-    'Kalau kamu tertarik, cek detailnya sekarang juga.',
-    'Jangan cuma dilihat. Coba sekarang, sebelum kehabisan.',
-    'Simpan dulu namanya, siapa tahu kamu butuh nanti.',
-    'Coba sekali aja, janji nggak nyesel.'
-  ];
+  var BODY3 = {
+    Chill: [
+      'Nggak dibesar-besarin juga. {price}Yang penting, rasanya beneran ada.',
+      'Aku suka karena nggak bikin capek. {price}{name} jalan terus.',
+      'Gak ada yang dipaksa. {price}Semuanya terasa pas.'
+    ],
+    Ngegas: [
+      'Angkanya jelas. {price}Gak ada drama, langsung gas.',
+      'Gak ada janji muluk. {price}{name} langsung nunjukin hasilnya.',
+      'Hitungannya beres. {price}Sekarang tinggal ambil.'
+    ],
+    Kepo: [
+      'Ada nilai lebihnya, bukan cuma kata-kata. {price}Aku makin curious.',
+      'Detail kecilnya yang bikin aku balik lagi. {price}Worth it kok.',
+      'Aku cek ulang, ternyata nggak cuma tampang. {price}Makin penasaran.'
+    ],
+    Fomo: [
+      'Bukan beli karena rame, tapi karena enak. {price}Rame tetap kerasa.',
+      'Yang pada ambil bilang nggak nyesel. {price}Aku ikut.',
+      'Rame tetap enak kalau kualitasnya ketemu. {price}Coba sendiri.'
+    ],
+    Receh: [
+      'Murah tapi nggak terasa murahan. {price}{name} tetap worth it.',
+      'Murah, senang, selesai. {price}Simple.',
+      'Dompet senyum, aku juga senyum. {price}Senangnya dapet banget.'
+    ],
+    Roasting: [
+      'Jadi alasan buat berhenti nunda. {price}Gak ada drama.',
+      'Kalau alasanmu cuma mahal, ini jawabannya. {price}Jangan cari alasan lagi.',
+      'Masih mau debat? {price}Coba dulu, baru cerita.'
+    ]
+  };
+
+  var CLOSERS = {
+    Chill: [
+      'Kalau butuh aura tenang, {name} bisa jadi andalan.',
+      'Simpan dulu, siapa tahu pas mood-nya lagi kosong.',
+      'Coba pelan-pelan aja. Nggak perlu buru-buru.'
+    ],
+    Ngegas: [
+      'Mau? Gas. Jangan nunggu mood.',
+      'Klik, ambil, beres. Sisanya rasain sendiri.',
+      'Jangan di-save doang. Gas coba hari ini.'
+    ],
+    Kepo: [
+      'Penasaran? Cek sendiri, jangan dengerin aku doang.',
+      'Simpan dulu, nanti aku cerita bagian favoritku.',
+      'Aku sih penasaran terus. Kamu gimana?'
+    ],
+    Fomo: [
+      'Yang lain udah coba. Giliran kamu.',
+      'Jangan cuma lihat timeline. Coba sekali.',
+      'Kalau lagi rame, ada alasan. Cek {name} sekarang.'
+    ],
+    Receh: [
+      'Coba satu aja. Kalau ketawa sendiri, jangan salahkan aku.',
+      'Murahnya bikin penasaran. Senangnya bikin balik lagi.',
+      'Simpan buat hari yang butuh senyum receh.'
+    ],
+    Roasting: [
+      'Yuk, sadar sekarang. {name} nggak bakal ngejek kamu.',
+      'Coba sekali. Habis itu kamu yang cerita.',
+      'Coba dulu. Nanti kamu yang bilang aku yang bener.'
+    ]
+  };
 
   var FALLBACK_DIRECTIONS = [
     'Shot awal: {name} jadi fokus utama dengan pencahayaan lembut.',
@@ -114,12 +196,24 @@ window.Generator = (function () {
     return list[index];
   }
 
-  function fill(text, data) {
+  function fill(text, data, priceLine) {
     var desc = data.description || 'sederhana tapi bikin penasaran';
-    return text
-      .replace(/\{name\}/g, data.name)
-      .replace(/\{audience\}/g, data.audience)
-      .replace(/\{desc\}/g, desc);
+    var filled = text
+      .split('{price}').join(priceLine || '')
+      .split('{name}').join(data.name || 'produk')
+      .split('{audience}').join(data.audience || 'kamu')
+      .split('{desc}').join(desc);
+    return filled.replace(/(^|[.!?]\s+)([a-z])/g, function (match, lead, letter) {
+      return lead + letter.toUpperCase();
+    });
+  }
+
+  function buildPrice(data) {
+    var pieces = [];
+    if (data.price) pieces.push(data.price);
+    if (data.commission) pieces.push('komisi ' + data.commission);
+    if (!pieces.length) return '';
+    return (data.price ? 'Harganya ' : '') + pieces.join(', ') + '. ';
   }
 
   function parseDirections(action) {
@@ -180,15 +274,12 @@ window.Generator = (function () {
   }
 
   function buildParts(data, style) {
-    var details = [];
-    if (data.price) details.push('Harganya ' + data.price);
-    if (data.commission) details.push('komisi ' + data.commission);
-    var priceLine = details.length ? details.join(', ') + '. ' : '';
+    var priceLine = buildPrice(data);
 
-    var part1 = fill(pick(OPENERS[style], 'opener:' + style) + ' {desc}. ' + pick(TONES[style], 'tone1:' + style), data);
-    var part2 = fill('Buat {audience}, ini pas banget dipakai pas butuh sesuatu yang nggak ribet. ' + pick(TONES[style], 'tone2:' + style), data);
-    var part3 = priceLine + 'Isinya jujur, nggak ada yang dibesar-besarin.';
-    var part4 = fill(pick(CLOSERS, 'closer'), data);
+    var part1 = fill(pick(BODY1[style], 'body1:' + style), data, priceLine);
+    var part2 = fill(pick(BODY2[style], 'body2:' + style), data, priceLine);
+    var part3 = fill(pick(BODY3[style], 'body3:' + style), data, priceLine);
+    var part4 = fill(pick(CLOSERS[style], 'close:' + style), data, priceLine);
 
     return [part1, part2, part3, part4];
   }

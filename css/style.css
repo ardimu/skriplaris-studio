@@ -538,6 +538,11 @@ textarea:focus {
   background: var(--accent);
 }
 
+.style-chip input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .primary-btn {
   display: flex;
   align-items: center;
@@ -727,12 +732,14 @@ textarea:focus {
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 1.16;
+  overflow-wrap: anywhere;
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.42);
 }
 
 .preview-meta {
   font-size: calc(11px * var(--preview-scale));
   opacity: 0.92;
+  overflow-wrap: anywhere;
 }
 
 .preview-styles {
@@ -970,12 +977,14 @@ textarea:focus {
 .shot-list {
   display: flex;
   flex: 1;
+  min-width: 0;
   gap: 6px;
 }
 
 .shot-btn {
   display: flex;
   flex: 1;
+  min-width: 0;
   flex-direction: column;
   align-items: center;
   gap: 2px;
@@ -1135,6 +1144,7 @@ textarea:focus {
 
 .history-item {
   display: flex;
+  min-width: 0;
   flex-direction: column;
   border: 1px solid var(--border);
   border-radius: 12px;
@@ -1153,6 +1163,7 @@ textarea:focus {
   font-size: 13px;
   font-weight: 800;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
   color: var(--text);
 }
 
@@ -1180,6 +1191,7 @@ textarea:focus {
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .history-action {
@@ -1205,6 +1217,7 @@ textarea:focus {
   font-size: 9.5px;
   line-height: 1.7;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   color: var(--text-soft);
 }
 
@@ -1324,6 +1337,17 @@ textarea:focus {
   }
   .preview-frame {
     max-width: 320px;
+  }
+  .preview-overlay {
+    padding: 20px;
+  }
+  .preview-name {
+    font-size: calc(19px * var(--preview-scale));
+  }
+  .primary-btn,
+  .secondary-btn,
+  .history-btn {
+    min-height: 44px;
   }
   .guide-head {
     flex-wrap: wrap;

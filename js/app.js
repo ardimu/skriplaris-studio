@@ -537,6 +537,10 @@
   function copyText() {
     var hook = document.getElementById('hookResult').textContent;
     var script = document.getElementById('scriptResult').textContent;
+    if (script.indexOf('akan muncul') !== -1) {
+      flashStatus('Generate dulu ya');
+      return;
+    }
     var text = 'Hook:\n' + hook + '\n\nSkrip 15 Detik:\n' + script;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function () {
@@ -677,6 +681,7 @@
   });
 
   photoDropzone.addEventListener('keydown', function (event) {
+    if (event.target === photoInput) return;
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
       photoInput.click();
@@ -696,8 +701,8 @@
   });
 
   shuffleBtn.addEventListener('click', function () {
-    generateResult();
-    flashStatus('Variasi diperbarui');
+    var result = generateResult();
+    if (result) flashStatus('Variasi diperbarui');
   });
 
   copyBtn.addEventListener('click', copyText);
