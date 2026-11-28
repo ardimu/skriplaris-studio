@@ -7,6 +7,7 @@
   var DEFAULT_PREVIEW = { textPosition: 'bawah', textSize: 'sedang', motion: 'geser' };
   var STYLES = ['Chill', 'Ngegas', 'Kepo', 'Fomo', 'Receh', 'Roasting'];
   var STYLE_QUOTA = 3;
+  var HISTORY_LIMIT = 5;
   var ALLOWED_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
   var form = document.getElementById('scriptForm');
@@ -32,6 +33,10 @@
   var copyBtn = document.getElementById('copyBtn');
   var resetBtn = document.getElementById('resetBtn');
   var copyStatus = document.getElementById('copyStatus');
+  var historyCount = document.getElementById('historyCount');
+  var clearHistoryBtn = document.getElementById('clearHistoryBtn');
+  var historyList = document.getElementById('historyList');
+  var historyEmpty = document.getElementById('historyEmpty');
   var themeBtn = document.getElementById('themeBtn');
   var themeLabel = document.getElementById('themeLabel');
 
@@ -403,6 +408,115 @@
     }, 2000);
   }
 
+  function focusField(id) {
+    var field = document.getElementById(id);
+    if (field && field.focus) field.focus();
+  }
+
+  function writeHistory(list) {
+    var safe = Array.isArray(list) ? list.slice(0, HISTORY_LIMIT) : [];
+    try {
+      window.localStorage.setItem(Storage.keys.history, JSON.stringify(safe));
+    } catch (err) {}
+    return safe;
+  }
+
+  function loadHistory() {
+    var list = Storage.loadHistory();
+    var safe = Array.isArray(list) ? list.slice(0, HISTORY_LIMIT) : [];
+    if (!Array.isArray(list) || list.length !== safe.length) writeHistory(safe);
+    return safe;
+  }
+
+  function clearCurrentResult() {
+    try {
+      window.localStorage.removeItem(Storage.keys.form);
+      window.localStorage.removeItem(Storage.keys.last);
+    } catch (err) {}
+  }
+
+  function historyText(item, key, fallback) {
+    return item && item[key] ? String(item[key]) : fallback;
+  }
+
+  function makeHistoryNode(tag, className, text) {
+    var node = document.createElement(tag);
+    node.className = className;
+    node.textContent = text;
+    return node;
+  }
+
+  function renderHistory() {
+    var items = loadHistory();
+    historyList.innerHTML = '';
+    historyEmpty.hidden = items.length > 0;
+    historyCount.textContent = items.length + '/' + HISTORY_LIMIT;
+
+    items.forEach(function (item, index) {
+      var card = document.createElement('article');
+      card.className = 'history-item';
+
+      var top = document.createElement('div');
+      top.className = 'history-item-top';
+      var identity = document.createElement('div');
+      identity.appendChild(makeHistoryNode('strong', 'history-title', historyText(item, 'name', 'Produk tanpa nama')));
+      var context = [item.audience, item.price, item.commission].filter(Boolean).join(' · ');
+      identity.appendChild(makeHistoryNode('span', 'history-meta', context || 'Tanpa konteks tambahan'));
+      top.appendChild(identity);
+      top.appendChild(makeHistoryNode('span', 'history-style', historyText(item, 'style', 'Chill')));
+      card.appendChild(top);
+
+      card.appendChild(makeHistoryNode('p', 'history-hook', historyText(item, 'hook', 'Hook belum tersedia.')));
+      var directions = Array.isArray(item.directions) ? item.directions.join(' · ') : '';
+      card.appendChild(makeHistoryNode('p', 'history-action', 'Arah video: ' + (historyText(item, 'action', directions) || 'tidak diisi')));
+      card.appendChild(makeHistoryNode('pre', 'history-script', historyText(item, 'script', 'Skrip belum tersedia.')));
+
+      var actions = document.createElement('div');
+      actions.className = 'history-actions';
+      ['load', 'delete'].forEach(function (action) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = action === 'delete' ? 'history-btn danger-btn' : 'history-btn';
+        button.setAttribute('data-history-action', action);
+        button.setAttribute('data-index', String(index));
+        button.textContent = action === 'delete' ? 'Hapus' : 'Muat';
+        actions.appendChild(button);
+      });
+      card.appendChild(actions);
+      historyList.appendChild(card);
+    });
+  }
+
+  function loadHistoryItem(index) {
+    var item = loadHistory()[index];
+    if (!item) return;
+    applyForm(item);
+    if (Array.isArray(item.durations) && item.durations.length === shotDurations.length) {
+      shotDurations = item.durations.slice();
+      updateShotLabels();
+      updateTimecode(currentShot);
+    }
+    if (item.hook || item.script) showResult(item);
+    if (Array.isArray(item.directions)) showDirections(item.directions);
+    Storage.saveForm(collectData());
+    flashStatus('Riwayat dimuat');
+  }
+
+  function deleteHistoryItem(index) {
+    var items = loadHistory();
+    if (index < 0 || index >= items.length) return;
+    items.splice(index, 1);
+    writeHistory(items);
+    renderHistory();
+    flashStatus('Riwayat dihapus');
+  }
+
+  function clearHistoryAll() {
+    writeHistory([]);
+    renderHistory();
+    flashStatus('Riwayat dikosongkan');
+  }
+
   function fallbackCopy(text) {
     var area = document.createElement('textarea');
     area.value = text;
@@ -437,9 +551,23 @@
 
   function generateResult() {
     var data = collectData();
-    if (!data.name || !data.audience) return;
+    if (!data.name) {
+      flashStatus('Isi nama produk dulu ya.');
+      focusField('productName');
+      return;
+    }
+    if (!data.audience) {
+      flashStatus('Audiensnya belum diisi, ya.');
+      focusField('audience');
+      return;
+    }
+    if (!data.photo) {
+      flashStatus('Foto produknya belum diunggah.');
+      focusField('productPhoto');
+      return;
+    }
     if (!data.style) {
-      flashStatus('Pilih satu gaya bahasa');
+      flashStatus('Pilih satu gaya bahasa dulu ya.');
       return;
     }
     if (!registerStyle(data.style)) {
@@ -458,6 +586,8 @@
     showDirections(generated.directions);
     Storage.saveForm(data);
     Storage.saveResult(result);
+    loadHistory();
+    renderHistory();
     return result;
   }
 
@@ -470,7 +600,7 @@
     updateShotLabels();
     showResult({});
     showDirections([]);
-    Storage.clearAll();
+    clearCurrentResult();
     stopPlayback();
     setShot(0, false, false);
     updatePreview();
@@ -572,6 +702,19 @@
 
   copyBtn.addEventListener('click', copyText);
   resetBtn.addEventListener('click', resetData);
+  clearHistoryBtn.addEventListener('click', clearHistoryAll);
+
+  historyList.addEventListener('click', function (event) {
+    var target = event.target;
+    while (target && target !== historyList && !(target.getAttribute && target.getAttribute('data-history-action'))) {
+      target = target.parentNode;
+    }
+    if (!target || target === historyList) return;
+    var index = parseInt(target.getAttribute('data-index'), 10);
+    if (isNaN(index)) return;
+    if (target.getAttribute('data-history-action') === 'delete') deleteHistoryItem(index);
+    else loadHistoryItem(index);
+  });
 
   window.addEventListener('DOMContentLoaded', function () {
     applyPreviewSettings();
@@ -591,5 +734,6 @@
     } else {
       updatePreview();
     }
+    renderHistory();
   });
 })();

@@ -6,64 +6,76 @@ window.Generator = (function () {
   var HOOKS = {
     Chill: [
       'Buat {audience} yang lagi cari sesuatu yang enak tanpa ribet... {name} patut kamu coba.',
-      'Kerjaan bisa ditunda sebentar. {name} nimpa mood kamu duluan.'
+      'Kerjaan bisa ditunda sebentar. {name} nimpa mood kamu duluan.',
+      'Kalau lagi pengen yang sederhana, {name} bisa jadi pilihan.'
     ],
     Ngegas: [
       '{audience}, jangan bilang belum coba {name}. Ini bukan sekadar produk, ini kebutuhan.',
-      'Serius deh, {name} itu game changer buat {audience}. Jangan sampai ketinggalan.'
+      'Serius deh, {name} itu game changer buat {audience}. Jangan sampai ketinggalan.',
+      '{audience}, serius, {name} jangan dilewatin. Ini bukan basa-basi.'
     ],
     Kepo: [
       'Penasaran kenapa {audience} pada bicarin {name}? Ada yang menarik di sini.',
-      'Aku juga awalnya cuma iseng. Tapi {name} bikin aku penasaran terus.'
+      'Aku juga awalnya cuma iseng. Tapi {name} bikin aku penasaran terus.',
+      'Ada apa sih sama {name} sampai {audience} ribut sendiri?'
     ],
     Fomo: [
       '{name} lagi rame banget. {audience} lain sudah lebih dulu, kamu kapan?',
-      'Masih belum coba {name}? Yang lain sudah pada ambil dua kali.'
+      'Masih belum coba {name}? Yang lain sudah pada ambil dua kali.',
+      'Yang rame itu bukan tanpa alasan. {name} lagi jadi incaran {audience}.'
     ],
     Receh: [
       '{audience}, denger dong. {name} itu receh, tapi bikin nagih.',
-      'Jangan remehin {name}. Kelihatannya biasa, ujung-ujungnya ketagihan.'
+      'Jangan remehin {name}. Kelihatannya biasa, ujung-ujungnya ketagihan.',
+      '{audience}, jangan tertawa dulu. {name} itu murah, tapi efeknya nyata.'
     ],
     Roasting: [
       '{audience} masih pakai yang lama? {name} datang buat ngubah kebiasaanmu.',
-      'Masih setia sama cara lama? {name} bakal bikin kamu sadar sendiri.'
+      'Masih setia sama cara lama? {name} bakal bikin kamu sadar sendiri.',
+      '{audience}, jangan pura-pura nggak butuh {name}. Ini saatnya jujur.'
     ]
   };
 
   var OPENERS = {
     Chill: [
       'Oke, ambil napas dulu. {name} itu',
-      'Buat {audience}, {name} itu'
+      'Buat {audience}, {name} itu',
+      'Santai dulu. {name} itu'
     ],
     Ngegas: [
       '{audience}, ini penting. {name} itu',
-      'Dengerin aku, {name} itu'
+      'Dengerin aku, {name} itu',
+      'Ini serius, {name} itu'
     ],
     Kepo: [
       'Aku coba sendiri, dan {name} ternyata',
-      'Aku penasaran banget sama {name}. Ternyata'
+      'Aku penasaran banget sama {name}. Ternyata',
+      'Aku nggak nyangka. {name} ternyata'
     ],
     Fomo: [
       'Karena {audience} pada ngerekomendasin, aku coba {name}. Ternyata',
-      '{audience} pada ambil {name}. Aku jadi ikutan. Hasilnya'
+      '{audience} pada ambil {name}. Aku jadi ikutan. Hasilnya',
+      'Rame banget {name} minggu ini. Aku penasaran, ternyata'
     ],
     Receh: [
       'Dengerin dong, {name} itu',
-      '{audience}, jangan kecil-kecilin {name}. Soalnya'
+      '{audience}, jangan kecil-kecilin {name}. Soalnya',
+      'Oke, jangan remehin {name}. Soalnya'
     ],
     Roasting: [
       'Jangan salahkan aku kalau nanti kamu ketagihan. {name} itu',
-      'Masih pakai yang lama? Coba {name}. Ternyata'
+      'Masih pakai yang lama? Coba {name}. Ternyata',
+      'Jujur aja, {name} bikin sadar. Soalnya'
     ]
   };
 
   var TONES = {
-    Chill: ['Nggak perlu buru-buru, nikmatin aja.', 'Pelan-pelan saja, yang penting nyaman.'],
-    Ngegas: ['Jangan tunda-tunda, langsung gas.', 'Nggak usah dipikir panjang, ambil kesempatannya.'],
-    Kepo: ['Aku sendiri sampai penasaran banget.', 'Tiap detailnya bikin ingin tahu terus.'],
-    Fomo: ['Yang lain sudah duluan, jangan jadi yang terakhir.', 'Kesempatan kayak gini nggak datang dua kali.'],
-    Receh: ['Harganya receh, senangnya dapet banget.', 'Kecil di kantong, besar di rasa.'],
-    Roasting: ['Kalau masih pakai yang lama, yuk sadar sekarang.', 'Masih ngandelin cara lama? Ini saatnya pindah.']
+    Chill: ['Nggak perlu buru-buru, nikmatin aja.', 'Pelan-pelan saja, yang penting nyaman.', 'Nggak usah dipaksa, yang penting enak dipakai.'],
+    Ngegas: ['Jangan tunda-tunda, langsung gas.', 'Nggak usah dipikir panjang, ambil kesempatannya.', 'Waktunya ambil keputusan, jangan cuma nonton.'],
+    Kepo: ['Aku sendiri sampai penasaran banget.', 'Tiap detailnya bikin ingin tahu terus.', 'Aku saja penasaran sampai cek detailnya.'],
+    Fomo: ['Yang lain sudah duluan, jangan jadi yang terakhir.', 'Kesempatan kayak gini nggak datang dua kali.', 'Yang sudah ambil bilang nggak nyesel.'],
+    Receh: ['Harganya receh, senangnya dapet banget.', 'Kecil di kantong, besar di rasa.', 'Murahnya bikin senyum sendiri.'],
+    Roasting: ['Kalau masih pakai yang lama, yuk sadar sekarang.', 'Masih ngandelin cara lama? Ini saatnya pindah.', 'Kalau belum coba, jangan langsung sok sibuk.']
   };
 
   var CLOSERS = [
@@ -85,13 +97,20 @@ window.Generator = (function () {
     return STYLES.indexOf(style) !== -1 ? style : 'Chill';
   }
 
+  function openingKey(text) {
+    return String(text || '').trim().split(/\s+/).slice(0, 3).join(' ').toLowerCase();
+  }
+
   function pick(list, key) {
     if (!list.length) return '';
     var index = Math.floor(Math.random() * list.length);
-    if (key && list.length > 1 && lastPicks[key] === index) {
-      index = (index + 1) % list.length;
+    if (key && list.length > 1) {
+      var previous = openingKey(lastPicks[key]);
+      for (var step = 0; step < list.length && previous && openingKey(list[index]) === previous; step++) {
+        index = (index + 1) % list.length;
+      }
+      lastPicks[key] = list[index];
     }
-    if (key) lastPicks[key] = index;
     return list[index];
   }
 
