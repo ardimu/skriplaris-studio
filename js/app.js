@@ -4,8 +4,6 @@
   var QUOTA_KEY = 'skriplaris_style_quota';
   var SHOT_DURATIONS = [3000, 3000, 5000, 4000];
   var shotDurations = SHOT_DURATIONS.slice();
-  var FALLBACK_LABELS = ['0–3 detik', '3–6 detik', '6–11 detik', '11–15 detik'];
-  var SHOT_LABELS = (typeof Generator !== 'undefined' && Generator.timeLabels) ? Generator.timeLabels : FALLBACK_LABELS;
   var DEFAULT_PREVIEW = { textPosition: 'bawah', textSize: 'sedang', motion: 'geser' };
   var STYLES = ['Chill', 'Ngegas', 'Kepo', 'Fomo', 'Receh', 'Roasting'];
   var STYLE_QUOTA = 3;
@@ -26,6 +24,8 @@
   var previewSettingsRoot = document.getElementById('previewSettings');
   var stageTimecode = document.getElementById('stageTimecode');
   var playBtn = document.getElementById('playBtn');
+  var playLabel = playBtn.querySelector('.play-label');
+  var playGlyph = playBtn.querySelector('.play-glyph');
   var shotButtons = Array.prototype.slice.call(document.querySelectorAll('#shotList .shot-btn'));
   var shotStatus = document.getElementById('shotStatus');
   var shuffleBtn = document.getElementById('shuffleBtn');
@@ -39,6 +39,9 @@
   var styleQuota = loadStyleQuota();
   var currentShot = 0;
   var isPlaying = false;
+  var isPaused = false;
+  var playbackRemaining = 0;
+  var playbackStartedAt = 0;
   var playTimers = [];
 
   function readTheme() {
@@ -149,64 +152,114 @@
     return (minutes < 10 ? '0' : '') + minutes + ':' + (rest < 10 ? '0' : '') + rest;
   }
 
+  function formatSeconds(milliseconds) {
+    return Math.max(0, Math.round(milliseconds / 1000));
+  }
+
+  function formatRange(index) {
+    var start = shotDurations.slice(0, index).reduce(function (a, b) { return a + b; }, 0);
+    return formatSeconds(start) + '–' + formatSeconds(start + shotDurations[index]);
+  }
+
+  function updateShotLabels() {
+    shotButtons.forEach(function (button, index) {
+      var time = button.querySelector('.shot-time');
+      if (time) time.textContent = formatRange(index);
+      button.setAttribute('aria-label', 'Lompat ke shot ' + (index + 1) + ', ' + formatRange(index) + ' detik');
+    });
+  }
+
   function updateTimecode(index) {
     var elapsed = shotDurations.slice(0, index).reduce(function (a, b) { return a + b; }, 0);
     var total = shotDurations.reduce(function (a, b) { return a + b; }, 0);
     stageTimecode.textContent = formatClock(elapsed) + ' / ' + formatClock(total);
   }
 
+  function setPlayButton() {
+    playLabel.textContent = isPlaying ? 'Jeda' : 'Putar';
+    playGlyph.textContent = isPlaying ? '❚❚' : '▶';
+    playBtn.setAttribute('aria-label', isPlaying ? 'Jeda pratinjau' : (isPaused ? 'Lanjutkan pratinjau' : 'Putar pratinjau'));
+    playBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+    playBtn.classList.toggle('is-playing', isPlaying);
+    playBtn.classList.toggle('is-paused', isPaused && !isPlaying);
+  }
+
+  function clearPlayTimer() {
+    playTimers.forEach(function (timer) { window.clearTimeout(timer); });
+    playTimers = [];
+  }
+
   function clearMotion() {
-    previewMedia.classList.remove('motion-zoom', 'motion-geser', 'motion-fokus');
+    previewMedia.classList.remove('motion-zoom', 'motion-geser', 'motion-fokus', 'is-paused');
     previewMedia.style.removeProperty('--motion-duration');
+    previewMedia.style.removeProperty('animation-play-state');
+  }
+
+  function startMotion(duration) {
+    clearMotion();
+    void previewMedia.offsetWidth;
+    previewMedia.style.setProperty('--motion-duration', (duration / 1000) + 's');
+    previewMedia.classList.add('motion-' + previewSettings.motion);
+  }
+
+  function scheduleAdvance(index, delay) {
+    clearPlayTimer();
+    playTimers.push(window.setTimeout(function () {
+      if (!isPlaying) return;
+      if (index < shotDurations.length - 1) {
+        setShot(index + 1, true, true);
+      } else {
+        stopPlayback();
+      }
+    }, delay));
   }
 
   function setShot(index, autoAdvance, withMotion) {
-    var animate = withMotion !== false;
-    clearMotion();
+    clearPlayTimer();
     currentShot = index;
-    if (animate) {
-      void previewMedia.offsetWidth;
-      previewMedia.style.setProperty('--motion-duration', (shotDurations[index] / 1000) + 's');
-      previewMedia.classList.add('motion-' + previewSettings.motion);
-    }
+    playbackRemaining = shotDurations[index];
+    playbackStartedAt = Date.now();
+    if (withMotion !== false) startMotion(shotDurations[index]);
     shotButtons.forEach(function (button, i) {
       var active = i === index;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
-    shotStatus.textContent = 'Shot ' + (index + 1) + '/4 · ' + (SHOT_LABELS[index] || FALLBACK_LABELS[index]) + ' · ' + (shotDurations[index] / 1000).toFixed(1).replace('.', ',') + ' dtk';
+    shotStatus.textContent = 'Shot ' + (index + 1) + '/4 · ' + formatRange(index) + ' detik · ' + (shotDurations[index] / 1000).toFixed(1).replace('.', ',') + ' dtk';
     updateTimecode(index);
-
-    playTimers.forEach(function (timer) { window.clearTimeout(timer); });
-    playTimers = [];
-    if (autoAdvance) {
-      playTimers.push(window.setTimeout(function () {
-        if (!isPlaying) return;
-        if (index < shotDurations.length - 1) {
-          setShot(index + 1, true, true);
-        } else {
-          stopPlayback();
-        }
-      }, shotDurations[index]));
-    }
+    if (autoAdvance && isPlaying) scheduleAdvance(index, shotDurations[index]);
   }
 
   function stopPlayback() {
     isPlaying = false;
-    playTimers.forEach(function (timer) { window.clearTimeout(timer); });
-    playTimers = [];
-    playBtn.textContent = 'Putar alur';
+    isPaused = false;
+    playbackRemaining = 0;
+    clearPlayTimer();
+    clearMotion();
+    setPlayButton();
   }
 
   function togglePlayback() {
     if (isPlaying) {
-      stopPlayback();
-      clearMotion();
+      playbackRemaining = Math.max(0, shotDurations[currentShot] - (Date.now() - playbackStartedAt));
+      isPlaying = false;
+      isPaused = true;
+      clearPlayTimer();
+      previewMedia.classList.add('is-paused');
+      setPlayButton();
       return;
     }
     isPlaying = true;
-    playBtn.textContent = 'Hentikan';
-    setShot(0, true, true);
+    if (isPaused) {
+      isPaused = false;
+      playbackStartedAt = Date.now() - (shotDurations[currentShot] - playbackRemaining);
+      previewMedia.classList.remove('is-paused');
+      previewMedia.style.animationPlayState = 'running';
+      scheduleAdvance(currentShot, playbackRemaining || shotDurations[currentShot]);
+    } else {
+      setShot(0, true, true);
+    }
+    setPlayButton();
   }
 
   function selectedStyle() {
@@ -396,7 +449,9 @@
     var generated = Generator.generate(data);
     if (Array.isArray(generated.durations) && generated.durations.length === shotDurations.length) {
       shotDurations = generated.durations.slice();
+      updateShotLabels();
       updateTimecode(currentShot);
+      if (isPlaying) scheduleAdvance(currentShot, playbackRemaining || shotDurations[currentShot]);
     }
     var result = Object.assign({}, data, generated, { createdAt: new Date().toISOString() });
     showResult(result);
@@ -411,17 +466,15 @@
     setImage(null);
     clearUploadFeedback();
     styleInputs.forEach(function (input) { input.checked = false; });
-    styleQuota = [];
-    saveStyleQuota();
-    updateStyleQuota();
     shotDurations = SHOT_DURATIONS.slice();
+    updateShotLabels();
     showResult({});
     showDirections([]);
     Storage.clearAll();
     stopPlayback();
     setShot(0, false, false);
     updatePreview();
-    flashStatus('Data dihapus');
+    flashStatus('Form & hasil dihapus');
   }
 
   initTheme();
@@ -453,8 +506,11 @@
 
   shotButtons.forEach(function (button, index) {
     button.addEventListener('click', function () {
-      stopPlayback();
-      setShot(index, false, true);
+      var wasPlaying = isPlaying;
+      var wasPaused = isPaused;
+      setShot(index, wasPlaying, true);
+      if (wasPaused && !wasPlaying) previewMedia.classList.add('is-paused');
+      setPlayButton();
     });
   });
 
@@ -520,12 +576,15 @@
   window.addEventListener('DOMContentLoaded', function () {
     applyPreviewSettings();
     updateStyleQuota();
+    updateShotLabels();
+    setPlayButton();
     setShot(0, false, false);
     var saved = Storage.loadLast() || Storage.loadForm();
     if (saved) {
       applyForm(saved);
       if (Array.isArray(saved.durations) && saved.durations.length === shotDurations.length) {
         shotDurations = saved.durations.slice();
+        updateShotLabels();
         updateTimecode(currentShot);
       }
       if (saved.hook || saved.script) showResult(saved);

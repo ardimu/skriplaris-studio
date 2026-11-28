@@ -214,12 +214,15 @@
           </div>
 
           <div class="shot-bar">
-            <button type="button" id="playBtn" class="play-btn">Putar alur</button>
-            <div class="shot-list" id="shotList" role="group" aria-label="Pilih shot">
-              <button type="button" class="shot-btn" data-shot="0">01</button>
-              <button type="button" class="shot-btn" data-shot="1">02</button>
-              <button type="button" class="shot-btn" data-shot="2">03</button>
-              <button type="button" class="shot-btn" data-shot="3">04</button>
+            <button type="button" id="playBtn" class="play-btn" aria-label="Putar pratinjau" aria-pressed="false">
+              <span class="play-glyph" aria-hidden="true">▶</span>
+              <span class="play-label">Putar</span>
+            </button>
+            <div class="shot-list" id="shotList" role="group" aria-label="Lompat ke shot">
+              <button type="button" class="shot-btn" data-shot="0"><span class="shot-code">01</span><span class="shot-time">0–3</span></button>
+              <button type="button" class="shot-btn" data-shot="1"><span class="shot-code">02</span><span class="shot-time">3–6</span></button>
+              <button type="button" class="shot-btn" data-shot="2"><span class="shot-code">03</span><span class="shot-time">6–11</span></button>
+              <button type="button" class="shot-btn" data-shot="3"><span class="shot-code">04</span><span class="shot-time">11–15</span></button>
             </div>
           </div>
           <div class="shot-status" id="shotStatus" aria-live="polite">Shot 1/4 · 0–3 detik</div>
@@ -246,7 +249,7 @@
           </div>
           <div class="result-actions">
             <button type="button" id="copyBtn" class="secondary-btn">Salin Teks</button>
-            <button type="button" id="resetBtn" class="secondary-btn danger-btn">Reset Data</button>
+            <button type="button" id="resetBtn" class="secondary-btn danger-btn">Reset Form &amp; Hasil</button>
           </div>
           <span id="copyStatus" class="copy-status" aria-live="polite"></span>
         </section>

@@ -782,6 +782,10 @@ textarea:focus {
   to { transform: scale(1.14); }
 }
 
+.preview-media.is-paused {
+  animation-play-state: paused;
+}
+
 .stage-footnote {
   margin-top: 10px;
   text-align: center;
@@ -923,22 +927,44 @@ textarea:focus {
 }
 
 .play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   flex: 0 0 auto;
+  min-width: 88px;
   border: 1px solid var(--accent);
   border-radius: 8px;
   background: var(--accent);
-  padding: 10px 13px;
+  padding: 10px 12px;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--accent-ink);
   white-space: nowrap;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
-.play-btn:hover {
+.play-glyph {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+}
+
+.play-label {
+  line-height: 1;
+}
+
+.play-btn:hover,
+.play-btn.is-playing {
   border-color: var(--accent-hover);
   background: var(--accent-hover);
+}
+
+.play-btn.is-paused {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .shot-list {
@@ -948,16 +974,30 @@ textarea:focus {
 }
 
 .shot-btn {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--surface-soft);
-  padding: 8px 2px;
+  padding: 7px 3px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 500;
   color: var(--muted);
   transition: border-color 0.15s ease, background 0.2s ease, color 0.15s ease;
+}
+
+.shot-code {
+  font-weight: 600;
+}
+
+.shot-time {
+  font-size: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
 }
 
 .shot-btn:hover,

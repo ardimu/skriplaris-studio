@@ -104,10 +104,17 @@ window.Generator = (function () {
   }
 
   function parseDirections(action) {
+    var seen = Object.create(null);
     return String(action || '')
       .split(/\n+|;|,/)
-      .map(function (text) { return text.trim(); })
-      .filter(Boolean)
+      .map(function (text) {
+        return text.trim().replace(/^(?:[-•*]|\d+[.)])\s*/, '').trim();
+      })
+      .filter(function (text) {
+        if (!text || seen[text]) return false;
+        seen[text] = true;
+        return true;
+      })
       .slice(0, 4);
   }
 
