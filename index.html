@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkripLaris Studio — Tahap 1</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="app-header">
+      <div>
+        <h1>SkripLaris Studio</h1>
+        <p>Buat hook dan skrip 15 detik yang terasa natural, bukan robot.</p>
+      </div>
+      <span class="badge">Tahap 1</span>
+    </header>
+
+    <main class="layout">
+      <section class="panel form-panel">
+        <form id="scriptForm">
+          <fieldset>
+            <legend>Produk</legend>
+            <div class="field">
+              <label for="productName">Nama produk</label>
+              <input type="text" id="productName" placeholder="Contoh: Kopi Susu Gula Aren" required>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="productPrice">Harga</label>
+                <input type="text" id="productPrice" placeholder="Rp 18.000">
+              </div>
+              <div class="field">
+                <label for="productCommission">Komisi</label>
+                <input type="text" id="productCommission" placeholder="Rp 3.000 / 15%">
+              </div>
+            </div>
+            <div class="field">
+              <label for="productDescription">Deskripsi</label>
+              <textarea id="productDescription" rows="3" placeholder="Ceritakan singkat keunggulan produk..."></textarea>
+            </div>
+            <div class="field">
+              <label for="productAction">Saran aksi</label>
+              <input type="text" id="productAction" placeholder="Contoh: Cek keranjang, checkout sekarang">
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Audiens & Gaya Bahasa</legend>
+            <div class="field">
+              <label for="audience">Audiens</label>
+              <input type="text" id="audience" placeholder="Contoh: anak kos, pekerja muda" required>
+            </div>
+            <div class="field">
+              <label>Gaya bahasa <span class="hint">(maksimal 3)</span></label>
+              <div class="style-chips" id="styleChips">
+                <label class="style-chip"><input type="checkbox" value="Chill"><span>Chill</span></label>
+                <label class="style-chip"><input type="checkbox" value="Ngegas"><span>Ngegas</span></label>
+                <label class="style-chip"><input type="checkbox" value="Kepo"><span>Kepo</span></label>
+                <label class="style-chip"><input type="checkbox" value="Fomo"><span>Fomo</span></label>
+                <label class="style-chip"><input type="checkbox" value="Receh"><span>Receh</span></label>
+                <label class="style-chip"><input type="checkbox" value="Roasting"><span>Roasting</span></label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Foto Produk</legend>
+            <div class="field">
+              <label for="productPhoto">Upload foto <span class="hint">(JPG, PNG, WEBP)</span></label>
+              <input type="file" id="productPhoto" accept="image/jpeg,image/png,image/webp">
+            </div>
+          </fieldset>
+
+          <button type="submit" id="generateBtn">Generate Hook & Skrip</button>
+        </form>
+      </section>
+
+      <aside class="preview-panel">
+        <div class="panel">
+          <h2>Pratinjau 9:16</h2>
+          <div class="preview-card" id="previewCard">
+            <div class="preview-placeholder" id="previewPlaceholder">Foto produk</div>
+            <img id="previewImage" alt="Pratinjau produk" hidden>
+            <div class="preview-overlay">
+              <span class="preview-audience" id="previewAudience">Audiens</span>
+              <strong class="preview-name" id="previewName">Nama produk</strong>
+              <span class="preview-meta" id="previewMeta">Harga • Komisi</span>
+              <span class="preview-action" id="previewAction">Saran aksi</span>
+              <div class="preview-styles" id="previewStyles"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel result-panel">
+          <h2>Hasil</h2>
+          <div class="result-block">
+            <span class="result-label">Hook</span>
+            <p id="hookResult" class="result-text">Hook akan muncul di sini setelah generate.</p>
+          </div>
+          <div class="result-block">
+            <span class="result-label">Skrip 15 Detik</span>
+            <p id="scriptResult" class="result-text script-text">Skrip akan muncul di sini setelah generate.</p>
+          </div>
+          <div class="secondary-actions">
+            <button type="button" id="copyBtn" class="btn-secondary">Salin Teks</button>
+            <button type="button" id="resetBtn" class="btn-secondary btn-danger">Reset Data</button>
+          </div>
+          <span id="copyStatus" class="copy-status" aria-live="polite"></span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="js/storage.js"></script>
+  <script src="js/generator.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
