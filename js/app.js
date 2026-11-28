@@ -33,6 +33,7 @@
   var copyBtn = document.getElementById('copyBtn');
   var resetBtn = document.getElementById('resetBtn');
   var copyStatus = document.getElementById('copyStatus');
+  var formStatus = document.getElementById('formStatus');
   var historyCount = document.getElementById('historyCount');
   var clearHistoryBtn = document.getElementById('clearHistoryBtn');
   var historyList = document.getElementById('historyList');
@@ -400,10 +401,11 @@
   var statusTimer = null;
 
   function flashStatus(message) {
-    copyStatus.textContent = message;
+    var nodes = [copyStatus, formStatus];
+    nodes.forEach(function (node) { if (node) node.textContent = message; });
     if (statusTimer) window.clearTimeout(statusTimer);
     statusTimer = window.setTimeout(function () {
-      copyStatus.textContent = '';
+      nodes.forEach(function (node) { if (node) node.textContent = ''; });
       statusTimer = null;
     }, 2000);
   }
@@ -575,7 +577,7 @@
       return;
     }
     if (!registerStyle(data.style)) {
-      flashStatus('Kuota 3 gaya tercapai');
+      flashStatus('Kuota 3 gaya tercapai: ' + data.style + ' belum bisa dipakai.');
       return;
     }
     var generated = Generator.generate(data);

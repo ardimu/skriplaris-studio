@@ -179,6 +179,10 @@ window.Generator = (function () {
     return STYLES.indexOf(style) !== -1 ? style : 'Chill';
   }
 
+  function templates(map, style) {
+    return Array.isArray(map[style]) && map[style].length ? map[style] : map.Chill;
+  }
+
   function openingKey(text) {
     return String(text || '').trim().split(/\s+/).slice(0, 3).join(' ').toLowerCase();
   }
@@ -270,16 +274,16 @@ window.Generator = (function () {
   }
 
   function buildHook(data, style) {
-    return fill(pick(HOOKS[style], 'hook:' + style), data);
+    return fill(pick(templates(HOOKS, style), 'hook:' + style), data);
   }
 
   function buildParts(data, style) {
     var priceLine = buildPrice(data);
 
-    var part1 = fill(pick(BODY1[style], 'body1:' + style), data, priceLine);
-    var part2 = fill(pick(BODY2[style], 'body2:' + style), data, priceLine);
-    var part3 = fill(pick(BODY3[style], 'body3:' + style), data, priceLine);
-    var part4 = fill(pick(CLOSERS[style], 'close:' + style), data, priceLine);
+    var part1 = fill(pick(templates(BODY1, style), 'body1:' + style), data, priceLine);
+    var part2 = fill(pick(templates(BODY2, style), 'body2:' + style), data, priceLine);
+    var part3 = fill(pick(templates(BODY3, style), 'body3:' + style), data, priceLine);
+    var part4 = fill(pick(templates(CLOSERS, style), 'close:' + style), data, priceLine);
 
     return [part1, part2, part3, part4];
   }
